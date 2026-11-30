@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>2027 AI SDE Roadmap Tracker — Abhay Bhatia</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131a2a;
+      --card-hover: #182238;
+      --border: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --indigo: #818cf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --radius: 14px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(28px + env(safe-area-inset-bottom));
+    }
+
+    .container {
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header */
+    .header {
+      margin-bottom: 16px;
+    }
+
+    .title {
+      margin: 0 0 6px;
+      font-size: clamp(1.35rem, 4.5vw, 1.85rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, var(--cyan), var(--indigo));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    /* Summary Card */
+    .summary-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .summary-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .overall-pct {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    .overall-count {
+      font-size: 0.875rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--indigo));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .phase-pills {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (min-width: 600px) {
+      .phase-pills {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .phase-pill {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+    }
+
+    .phase-pill-label {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .phase-pill-val {
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    /* Controls: Tabs + Search + Actions */
+    .tabs-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .tabs-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 0.875rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(129, 140, 248, 0.22));
+      border-color: var(--cyan);
+      color: var(--text);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .toolbar {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+
+    .search-wrap {
+      flex: 1;
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--cyan);
+    }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.825rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--card-hover);
+      border-color: var(--indigo);
+    }
+
+    .btn-danger {
+      border-color: rgba(251, 113, 133, 0.4);
+      color: var(--rose);
+    }
+
+    .btn-danger:hover {
+      background: rgba(251, 113, 133, 0.12);
+      border-color: var(--rose);
+    }
+
+    /* Phase Section */
+    .phase-header {
+      margin: 20px 0 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--indigo);
+      letter-spacing: 0.01em;
+    }
+
+    /* Accordion Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      width: 100%;
+      min-height: 56px;
+      padding: 12px 14px;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-header:hover {
+      background: var(--card-hover);
+    }
+
+    .card-title-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 3px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.7rem;
+    }
+
+    .badge-p1 { background: rgba(56, 189, 248, 0.16); color: var(--cyan); }
+    .badge-p2 { background: rgba(129, 140, 248, 0.18); color: var(--indigo); }
+    .badge-p3 { background: rgba(251, 191, 36, 0.16); color: var(--amber); }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .card-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .card-count {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--cyan);
+      background: #0f172a;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .card-count.done {
+      color: var(--green);
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+
+    .chevron {
+      font-size: 0.85rem;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+    }
+
+    .card.open .chevron {
+      transform: rotate(180deg);
+    }
+
+    .card-body {
+      display: none;
+      border-top: 1px solid var(--border);
+      padding: 6px 12px 12px;
+    }
+
+    .card.open .card-body {
+      display: block;
+    }
+
+    .task-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-height: 44px;
+      padding: 8px 4px;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.6);
+      cursor: pointer;
+    }
+
+    .task-row:last-child {
+      border-bottom: none;
+    }
+
+    .task-checkbox {
+      width: 22px;
+      height: 22px;
+      min-width: 22px;
+      margin: 2px 0 0;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    .task-label {
+      font-size: 0.875rem;
+      color: var(--text);
+      word-break: break-word;
+      user-select: none;
+    }
+
+    .task-row.checked .task-label {
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .modal h3 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+    }
+
+    .modal p {
+      margin: 0 0 16px;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--cyan);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.825rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 60;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1 class="title">2027 AI SDE Roadmap Tracker — Abhay Bhatia</h1>
+      <p class="subtitle">Dec 2026 – Apr 2027 • Java • Spring Boot • Spring AI • Vector DB • Antigravity</p>
+    </header>
+
+    <section class="summary-card" aria-label="Progress Summary">
+      <div class="summary-top">
+        <span class="overall-pct" id="overallPct">0%</span>
+        <span class="overall-count" id="overallCount">0 / 0 subtasks</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="phase-pills" id="phasePills"></div>
+    </section>
+
+    <nav class="tabs-scroll" aria-label="View Tabs">
+      <button class="tab-btn active" data-tab="weeks">21-Week Plan</button>
+      <button class="tab-btn" data-tab="daily">Daily Routine (2.5h)</button>
+      <button class="tab-btn" data-tab="pending">Pending Only</button>
+    </nav>
+
+    <div class="toolbar">
+      <div class="search-wrap">
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Search (e.g., Redis, pgvector, Trees, MCP)..."
+          aria-label="Search roadmap"
+        />
+      </div>
+      <div class="action-row">
+        <button class="btn" id="exportBtn" type="button">Export JSON</button>
+        <button class="btn" id="importBtn" type="button">Import JSON</button>
+        <button class="btn btn-danger" id="resetDailyBtn" type="button">Reset Daily</button>
+        <input type="file" id="importFile" accept="application/json" hidden />
+      </div>
+    </div>
+
+    <main id="contentArea"></main>
+  </div>
+
+  <!-- Custom Reset Daily Modal -->
+  <div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal">
+      <h3 id="resetModalTitle">Reset Daily Routine?</h3>
+      <p>This will uncheck all 5 Daily Routine blocks for a fresh 2.5-hour sprint. Your 21-Week Plan progress will stay untouched.</p>
+      <div class="modal-actions">
+        <button class="btn" id="cancelResetBtn" type="button">Cancel</button>
+        <button class="btn btn-danger" id="confirmResetBtn" type="button">Reset Daily</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "abhay_2027_ai_sde_roadmap_v1";
+
+    const PHASES = [
+      { id: 1, name: "Phase 1: Core Java, OS & DSA Foundations (Weeks 1–6)" },
+      { id: 2, name: "Phase 2: Backend Engineering & Intermediate DSA (Weeks 7–12)" },
+      { id: 3, name: "Phase 3: Applied AI, Vector DBs & System Design (Weeks 13–18)" },
+      { id: 4, name: "Phase 4: AI-Assisted Interview Drills & Job Hunt (Weeks 19–21)" }
+    ];
+
+    const WEEKS = [
+      {
+        id: "w0", phase: 1, dates: "Pre-Week 1 (Nov 30, 2026)", priority: "P1",
+        title: "Week 0: Core Java From Zero (Pre-Week 1 Revision)",
+        steps: [
+          "Step 1: Revise JDK vs. JRE vs. JVM, main() method, primitive data types, type casting, and operators.",
+          "Step 2: Practice control flow (if-else, switch) and loops (for, while, do-while, break/continue) with pattern & number problems.",
+          "Step 3: Revise methods (parameters, return types, method overloading) and basic 1D/2D Arrays + String methods.",
+          "Step 4: Set up IntelliJ/VS Code + Git & GitHub, and push your first Java warmup programs."
+        ]
+      },
+      {
+        id: "w1", phase: 1, dates: "Dec 1 – Dec 7, 2026", priority: "P1",
+        title: "Week 1: Core Java Collections + Arrays & Hashing",
+        steps: [
+          "Step 1: Study internal working of HashMap, HashSet, PriorityQueue, and ArrayDeque in Java 21.",
+          "Step 2: Practice Java Streams, Lambdas, Optional, and Comparator sorting.",
+          "Step 3: Solve 6 Striver A2Z Array problems (Two Sum, Kadane's, Merge Intervals, Subarray Sum = K) without AI.",
+          "Step 4: Run Antigravity unit-test generation on your 6 solutions to audit edge cases."
+        ]
+      },
+      {
+        id: "w2", phase: 1, dates: "Dec 8 – Dec 14, 2026", priority: "P1",
+        title: "Week 2: JVM Memory + Two Pointers & Sliding Window",
+        steps: [
+          "Step 1: Master JVM Stack vs. Heap memory, String Constant Pool, and Java pass-by-value rules.",
+          "Step 2: Solve 4 Two-Pointer problems (3Sum, Container With Most Water, Trapping Rain Water).",
+          "Step 3: Solve 4 Sliding Window problems (Longest Substring Without Repeating Characters, Min Window Substring).",
+          "Step 4: Dry-run time and space complexity on paper before coding every problem."
+        ]
+      },
+      {
+        id: "w3", phase: 1, dates: "Dec 15 – Dec 21, 2026", priority: "P1",
+        title: "Week 3: Java OOP/Generics + Binary Search",
+        steps: [
+          "Step 1: Review Java Generics, Custom Exceptions, immutability, and equals()/hashCode() contracts.",
+          "Step 2: Solve 4 Binary Search on 1D/2D arrays problems (Rotated Sorted Array, Peak Element).",
+          "Step 3: Solve 4 Binary Search on Answer problems (Koko Eating Bananas, Allocate Minimum Pages).",
+          "Step 4: Complete a 45-minute timed mock OA (2 Medium problems, zero AI)."
+        ]
+      },
+      {
+        id: "w4", phase: 1, dates: "Dec 22 – Dec 28, 2026", priority: "P1",
+        title: "Week 4: OS Processes, Threads & Synchronization",
+        steps: [
+          "Step 1: Learn OS Processes vs. Threads, Context Switching, CPU scheduling, and Race Conditions.",
+          "Step 2: Write Java programs using Thread, Runnable, join(), sleep(), and daemon threads.",
+          "Step 3: Practice synchronized blocks, intrinsic locks, and the volatile keyword.",
+          "Step 4: Build a Producer-Consumer queue using wait() and notifyAll()."
+        ]
+      },
+      {
+        id: "w5", phase: 1, dates: "Dec 29 – Jan 4, 2027", priority: "P1",
+        title: "Week 5: ExecutorService, CompletableFuture & Deadlocks",
+        steps: [
+          "Step 1: Master ExecutorService, FixedThreadPool, Callable, and Future.",
+          "Step 2: Chain asynchronous API calls using CompletableFuture (thenApply, thenCompose, allOf).",
+          "Step 3: Study ConcurrentHashMap internals, ReentrantLock, and Deadlock prevention strategies.",
+          "Step 4: Solve 4 Linked List problems (Reverse, Detect Cycle, Merge K Sorted Lists)."
+        ]
+      },
+      {
+        id: "w6", phase: 1, dates: "Jan 5 – Jan 11, 2027", priority: "P1",
+        title: "Week 6: Multi-Threaded Java Project + Stacks & Queues",
+        steps: [
+          "Step 1: Build a multi-threaded Log File Analyzer in Java using ExecutorService + ConcurrentHashMap.",
+          "Step 2: Intentionally introduce a race condition, reproduce it, and fix it cleanly.",
+          "Step 3: Solve 6 Monotonic Stack/Queue problems (Next Greater Element, Daily Temperatures, LRU Cache).",
+          "Step 4: Push the multi-threaded project to GitHub with a clean README."
+        ]
+      },
+      {
+        id: "w7", phase: 2, dates: "Jan 12 – Jan 18, 2027", priority: "P1",
+        title: "Week 7: Spring Boot REST APIs + Binary Trees",
+        steps: [
+          "Step 1: Build clean Spring Boot 3 REST controllers with DTO validation and @ControllerAdvice error handling.",
+          "Step 2: Understand Spring IoC Container, Bean Scopes, and Constructor Dependency Injection.",
+          "Step 3: Solve 6 Binary Tree problems (BFS Level Order, Left/Right View, Diameter, LCA).",
+          "Step 4: Write JUnit 5 + Mockito unit tests for your Spring Boot service layer."
+        ]
+      },
+      {
+        id: "w8", phase: 2, dates: "Jan 19 – Jan 25, 2027", priority: "P1",
+        title: "Week 8: PostgreSQL, JPA & N+1 Queries + BST",
+        steps: [
+          "Step 1: Learn PostgreSQL ACID transactions, isolation levels, and B-Tree vs. Hash indexes.",
+          "Step 2: Configure Spring Data JPA entities, relationships, and fix N+1 queries using JOIN FETCH.",
+          "Step 3: Use EXPLAIN ANALYZE in Postgres to optimize a slow SQL query.",
+          "Step 4: Solve 5 Binary Search Tree problems (Validate BST, Kth Smallest, Serialize/Deserialize Tree)."
+        ]
+      },
+      {
+        id: "w9", phase: 2, dates: "Jan 26 – Feb 1, 2027", priority: "P1",
+        title: "Week 9: Redis Caching, JWT Security & Docker + Heaps",
+        steps: [
+          "Step 1: Implement Cache-Aside caching with Redis and TTL eviction in Spring Boot.",
+          "Step 2: Add stateless JWT authentication using Spring Security filters.",
+          "Step 3: Write a multi-stage Dockerfile and docker-compose.yml (Spring Boot + Postgres + Redis).",
+          "Step 4: Solve 5 Heap / PriorityQueue problems (Top K Frequent, Merge K Lists, Find Median from Stream)."
+        ]
+      },
+      {
+        id: "w10", phase: 2, dates: "Feb 2 – Feb 8, 2027", priority: "P1",
+        title: "Week 10: Project 1 — High-Concurrency Booking / Rate-Limited API",
+        steps: [
+          "Step 1: Design database schema and API contracts on paper before writing code.",
+          "Step 2: Implement pessimistic/optimistic locking + Redis distributed lock to prevent double-booking.",
+          "Step 3: Add a Redis Token-Bucket rate limiter and basic Kafka event publishing for notifications.",
+          "Step 4: Load-test with concurrent requests, verify zero race conditions, and deploy on GitHub."
+        ]
+      },
+      {
+        id: "w11", phase: 2, dates: "Feb 9 – Feb 15, 2027", priority: "P1",
+        title: "Week 11: Graphs Part 1 + Computer Networks Core",
+        steps: [
+          "Step 1: Solve 6 Graph traversal problems (Number of Islands, Clone Graph, Course Schedule Topo Sort).",
+          "Step 2: Study HTTP/1.1 vs. HTTP/2, HTTPS/TLS handshake, DNS resolution, and TCP vs. UDP.",
+          "Step 3: Inspect real request/response headers, status codes, and caching headers in Chrome DevTools.",
+          "Step 4: Practice explaining how a browser request reaches a Spring Boot server end-to-end."
+        ]
+      },
+      {
+        id: "w12", phase: 2, dates: "Feb 16 – Feb 22, 2027", priority: "P3",
+        title: "Week 12: Graphs Part 2 + Streaming Networks (SSE/WS)",
+        steps: [
+          "Step 1: Solve 4 Shortest Path & Union-Find problems (Dijkstra's Algorithm, Network Delay Time).",
+          "Step 2: Compare REST vs. WebSockets vs. Server-Sent Events (SSE) for real-time AI token streaming.",
+          "Step 3: Configure CORS policies and an Nginx reverse proxy in Docker.",
+          "Step 4: Complete a 2-problem Graph timed mock test without AI."
+        ]
+      },
+      {
+        id: "w13", phase: 3, dates: "Feb 23 – Mar 1, 2027", priority: "P2",
+        title: "Week 13: Spring AI, Gemini API & Tool Calling + 1D DP",
+        steps: [
+          "Step 1: Integrate Spring AI / Gemini API with structured JSON outputs and prompt templates.",
+          "Step 2: Implement Function/Tool calling so the LLM can query your Spring Boot database safely.",
+          "Step 3: Explore Model Context Protocol (MCP) concepts and session conversation memory.",
+          "Step 4: Solve 6 1D Dynamic Programming problems (Climbing Stairs, House Robber, Coin Change, LIS)."
+        ]
+      },
+      {
+        id: "w14", phase: 3, dates: "Mar 2 – Mar 8, 2027", priority: "P2",
+        title: "Week 14: Vector Databases (pgvector) & RAG Pipelines + 2D DP",
+        steps: [
+          "Step 1: Enable pgvector in PostgreSQL and create HNSW/IVFFlat vector similarity indexes.",
+          "Step 2: Build a document ingestion pipeline: PDF/Markdown parsing -> recursive chunking -> embeddings.",
+          "Step 3: Implement hybrid retrieval (metadata filter + cosine similarity) with source citations.",
+          "Step 4: Solve 5 2D Dynamic Programming problems (Unique Paths, LCS, Edit Distance, 0/1 Knapsack)."
+        ]
+      },
+      {
+        id: "w15", phase: 3, dates: "Mar 9 – Mar 15, 2027", priority: "P2",
+        title: "Week 15: Project 2 — Full-Stack AI RAG Assistant",
+        steps: [
+          "Step 1: Build Spring Boot RAG endpoints streaming tokens via Server-Sent Events (SSE).",
+          "Step 2: Build a clean React + TypeScript frontend that renders streamed Markdown + source citations.",
+          "Step 3: Log token usage, response latency, and graceful fallback messages when the LLM times out.",
+          "Step 4: Containerize with Docker Compose and add live demo screenshots/video to your portfolio."
+        ]
+      },
+      {
+        id: "w16", phase: 3, dates: "Mar 16 – Mar 22, 2027", priority: "P2",
+        title: "Week 16: Low-Level Design (LLD) & SOLID in Java",
+        steps: [
+          "Step 1: Master all 5 SOLID principles with concrete refactoring examples in Java.",
+          "Step 2: Implement Strategy, Factory, Singleton, Observer, and Builder patterns cleanly.",
+          "Step 3: Design 2 complete LLD problems in 45 mins each: Parking Lot and Rate Limiter.",
+          "Step 4: Practice writing clean interfaces and extensible class hierarchies without over-engineering."
+        ]
+      },
+      {
+        id: "w17", phase: 3, dates: "Mar 23 – Mar 29, 2027", priority: "P2",
+        title: "Week 17: High-Level Design (HLD) Part 1 — Core Distributed Systems",
+        steps: [
+          "Step 1: Master Load Balancers, Horizontal Scaling, CDN, and Consistent Hashing.",
+          "Step 2: Compare SQL vs. NoSQL, Database Replication, Sharding, and CAP Theorem trade-offs.",
+          "Step 3: Design URL Shortener and Distributed Rate Limiter end-to-end on paper.",
+          "Step 4: Practice explaining latency, throughput, and bottleneck trade-offs out loud."
+        ]
+      },
+      {
+        id: "w18", phase: 3, dates: "Mar 30 – Apr 5, 2027", priority: "P2",
+        title: "Week 18: High-Level Design (HLD) Part 2 — AI System Design",
+        steps: [
+          "Step 1: Learn AI System Design patterns: Semantic Caching (Redis), Token Rate Limiting, and Async LLM Queues (Kafka).",
+          "Step 2: Design a Scalable ChatGPT / Enterprise RAG System handling millions of concurrent streams.",
+          "Step 3: Design a Notification & Real-Time Feed System with failure retries and dead-letter queues.",
+          "Step 4: Conduct 2 full 45-minute HLD mock interviews explaining every box and trade-off."
+        ]
+      },
+      {
+        id: "w19", phase: 4, dates: "Apr 6 – Apr 12, 2027", priority: "P1",
+        title: "Week 19: Meta & Google AI-Assisted Coding Round Drills",
+        steps: [
+          "Step 1: Run 5 timed 45-minute multi-file coding drills on Google Antigravity.",
+          "Step 2: Spend the first 10 minutes writing a crisp architectural spec before sending any prompt.",
+          "Step 3: Audit AI-generated diffs line-by-line to catch O(n^2) loops, race conditions, and security flaws.",
+          "Step 4: Write comprehensive JUnit edge-case tests verifying every requirement."
+        ]
+      },
+      {
+        id: "w20", phase: 4, dates: "Apr 13 – Apr 19, 2027", priority: "P1",
+        title: "Week 20: STAR Behavioral Stories & Portfolio Polish",
+        steps: [
+          "Step 1: Write 5 STAR behavioral stories (Ownership, Disagreement, Production Bug, Tight Deadline, AI Trade-off).",
+          "Step 2: Practice telling each story in under 2 minutes using \"I decided\" instead of \"we did\".",
+          "Step 3: Update resume (1-page ATS-friendly) and GitHub portfolio (abhaybhatia1.github.io/Abhay-Portfolio/) with Projects 1 & 2.",
+          "Step 4: Add architecture diagrams and live demo GIFs to both project READMEs."
+        ]
+      },
+      {
+        id: "w21", phase: 4, dates: "Apr 20 – Apr 26, 2027", priority: "P1",
+        title: "Week 21: Targeted Referrals & Interview Execution",
+        steps: [
+          "Step 1: Shortlist 30 target SDE-1 / SDE-2 (2 YOE) roles at Google, Amazon, Meta, Flipkart, and top product companies.",
+          "Step 2: Request employee referrals on LinkedIn with concise notes highlighting your Spring Boot + AI projects.",
+          "Step 3: Maintain a daily 2-problem DSA warmup (1 Medium + 1 revision) to stay sharp.",
+          "Step 4: Review every mock or real interview mistake in a dedicated error log."
+        ]
+      }
+    ];
+
+    const DAILY_BLOCKS = [
+      {
+        id: "d1", priority: "P1", dates: "60 mins — Strict No-AI Rule",
+        title: "Block 1: DSA Sprint",
+        steps: [
+          "Step 1: Pick 2 Striver A2Z problems in Java and set a strict 25-minute timer per problem.",
+          "Step 2: Write the algorithm and dry-run edge cases on paper before typing code.",
+          "Step 3: Analyze exact Time and Space Complexity before submitting."
+        ]
+      },
+      {
+        id: "d2", priority: "P1", dates: "15 mins",
+        title: "Block 2: Antigravity Code Audit",
+        steps: [
+          "Step 1: Paste your working DSA solution into Google Antigravity.",
+          "Step 2: Prompt Antigravity to generate tricky edge-case JUnit tests and check for optimal complexity."
+        ]
+      },
+      {
+        id: "d3", priority: "P1", dates: "45 mins",
+        title: "Block 3: Core Tech / Project Build",
+        steps: [
+          "Step 1: Study the active week's core topic (Java / Spring Boot / pgvector / React TS).",
+          "Step 2: Write and commit real working code toward your active capstone project."
+        ]
+      },
+      {
+        id: "d4", priority: "P1", dates: "20 mins",
+        title: "Block 4: Spec-First AI Coding Drill",
+        steps: [
+          "Step 1: Write a 5-bullet architectural spec on paper before prompting Antigravity.",
+          "Step 2: Generate a small backend feature and manually find at least 1 bug or missing edge case in the diff."
+        ]
+      },
+      {
+        id: "d5", priority: "P2", dates: "10 mins",
+        title: "Block 5: CS / System Design Recap",
+        steps: [
+          "Step 1: Sketch 1 OS, Network, or HLD concept (e.g., Thread lock, SSE flow, Redis cache-aside).",
+          "Step 2: Explain its architectural trade-off out loud in 3 clear sentences."
+        ]
+      }
+    ];
+
+    let state = {
+      checked: {},
+      openCards: { w0: true, w1: true, d1: true },
+      activeTab: "weeks",
+      search: ""
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            state.checked = parsed.checked || {};
+            state.openCards = parsed.openCards || { w1: true, d1: true };
+          }
+        }
+      } catch (e) {
+        console.error("Failed to load state:", e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          checked: state.checked,
+          openCards: state.openCards
+        }));
+      } catch (e) {
+        console.error("Failed to save state:", e);
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    function stepKey(itemId, idx) {
+      return `${itemId}_s${idx}`;
+    }
+
+    function updateSummary() {
+      let total = 0;
+      let done = 0;
+      const phaseStats = { 1: { t: 0, d: 0 }, 2: { t: 0, d: 0 }, 3: { t: 0, d: 0 }, 4: { t: 0, d: 0 } };
+
+      WEEKS.forEach(w => {
+        w.steps.forEach((_, idx) => {
+          total++;
+          phaseStats[w.phase].t++;
+          if (state.checked[stepKey(w.id, idx)]) {
+            done++;
+            phaseStats[w.phase].d++;
+          }
+        });
+      });
+
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById("overallPct").textContent = `${pct}%`;
+      document.getElementById("overallCount").textContent = `${done} / ${total} subtasks`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+
+      const pillsEl = document.getElementById("phasePills");
+      pillsEl.innerHTML = PHASES.map(p => {
+        const st = phaseStats[p.id];
+        const pPct = st.t ? Math.round((st.d / st.t) * 100) : 0;
+        return `
+          <div class="phase-pill">
+            <span class="phase-pill-label">Phase ${p.id}</span>
+            <span class="phase-pill-val">${pPct}%</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function matchesSearch(item, q) {
+      if (!q) return true;
+      const needle = q.toLowerCase();
+      if (item.title.toLowerCase().includes(needle)) return true;
+      if (item.dates.toLowerCase().includes(needle)) return true;
+      return item.steps.some(s => s.toLowerCase().includes(needle));
+    }
+
+    function renderCard(item, pendingOnly) {
+      const doneCount = item.steps.filter((_, idx) => !!state.checked[stepKey(item.id, idx)]).length;
+      const totalCount = item.steps.length;
+      if (pendingOnly && doneCount === totalCount) return "";
+
+      const isOpen = !!state.openCards[item.id];
+      const badgeClass = item.priority === "P1" ? "badge-p1" : item.priority === "P2" ? "badge-p2" : "badge-p3";
+
+      const stepsHtml = item.steps.map((step, idx) => {
+        const k = stepKey(item.id, idx);
+        const isChecked = !!state.checked[k];
+        if (pendingOnly && isChecked) return "";
+        return `
+          <label class="task-row ${isChecked ? "checked" : ""}">
+            <input type="checkbox" class="task-checkbox" data-key="${k}" ${isChecked ? "checked" : ""} />
+            <span class="task-label">${escapeHtml(step)}</span>
+          </label>
+        `;
+      }).join("");
+
+      return `
+        <article class="card ${isOpen ? "open" : ""}" data-card="${item.id}">
+          <button type="button" class="card-header" data-toggle="${item.id}" aria-expanded="${isOpen}">
+            <div class="card-title-wrap">
+              <div class="card-meta">
+                <span class="badge ${badgeClass}">${item.priority}</span>
+                <span>${escapeHtml(item.dates)}</span>
+              </div>
+              <div class="card-title">${escapeHtml(item.title)}</div>
+            </div>
+            <div class="card-right">
+              <span class="card-count ${doneCount === totalCount ? "done" : ""}">${doneCount}/${totalCount}</span>
+              <span class="chevron">▼</span>
+            </div>
+          </button>
+          <div class="card-body">${stepsHtml}</div>
+        </article>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function render() {
+      updateSummary();
+      const area = document.getElementById("contentArea");
+      const q = state.search.trim();
+      let html = "";
+
+      if (state.activeTab === "daily") {
+        const filtered = DAILY_BLOCKS.filter(b => matchesSearch(b, q));
+        html = filtered.map(b => renderCard(b, false)).join("");
+      } else {
+        const pendingOnly = state.activeTab === "pending";
+        PHASES.forEach(phase => {
+          const phaseWeeks = WEEKS.filter(w => w.phase === phase.id && matchesSearch(w, q));
+          const cardsHtml = phaseWeeks.map(w => renderCard(w, pendingOnly)).join("");
+          if (cardsHtml.trim()) {
+            html += `<h2 class="phase-header">${escapeHtml(phase.name)}</h2>${cardsHtml}`;
+          }
+        });
+      }
+
+      area.innerHTML = html || `<div class="empty-state">No matching tasks found. Try clearing your search or switching tabs.</div>`;
+    }
+
+    // Event Delegation
+    document.getElementById("contentArea").addEventListener("click", (e) => {
+      const toggleBtn = e.target.closest("[data-toggle]");
+      if (toggleBtn) {
+        const id = toggleBtn.getAttribute("data-toggle");
+        state.openCards[id] = !state.openCards[id];
+        saveState();
+        render();
+      }
+    });
+
+    document.getElementById("contentArea").addEventListener("change", (e) => {
+      if (e.target.matches(".task-checkbox")) {
+        const key = e.target.getAttribute("data-key");
+        if (e.target.checked) {
+          state.checked[key] = true;
+        } else {
+          delete state.checked[key];
+        }
+        saveState();
+        render();
+      }
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.activeTab = btn.getAttribute("data-tab");
+        render();
+      });
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.search = e.target.value;
+      render();
+    });
+
+    // Export / Import JSON
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const payload = JSON.stringify({
+        exportedAt: new Date().toISOString(),
+        checked: state.checked,
+        openCards: state.openCards
+      }, null, 2);
+      const blob = new Blob([payload], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `abhay-roadmap-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("Backup JSON exported!");
+    });
+
+    document.getElementById("importBtn").addEventListener("click", () => {
+      document.getElementById("importFile").click();
+    });
+
+    document.getElementById("importFile").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && typeof parsed.checked === "object") {
+            state.checked = parsed.checked;
+            if (parsed.openCards) state.openCards = parsed.openCards;
+            saveState();
+            render();
+            showToast("Progress restored from JSON!");
+          } else {
+            showToast("Invalid backup file format.");
+          }
+        } catch (err) {
+          showToast("Could not parse JSON file.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    // Custom Modal for Reset Daily
+    const resetModal = document.getElementById("resetModal");
+    document.getElementById("resetDailyBtn").addEventListener("click", () => {
+      resetModal.classList.add("open");
+    });
+    document.getElementById("cancelResetBtn").addEventListener("click", () => {
+      resetModal.classList.remove("open");
+    });
+    resetModal.addEventListener("click", (e) => {
+      if (e.target === resetModal) resetModal.classList.remove("open");
+    });
+    document.getElementById("confirmResetBtn").addEventListener("click", () => {
+      DAILY_BLOCKS.forEach(b => {
+        b.steps.forEach((_, idx) => {
+          delete state.checked[stepKey(b.id, idx)];
+        });
+      });
+      saveState();
+      render();
+      resetModal.classList.remove("open");
+      showToast("Daily Routine reset!");
+    });
+
+    loadState();
+    render();
+  </script>
+</body>
+</html>
